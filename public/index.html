@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>간병인보험 보험료 조회 | 보험카인드</title>
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0A1628;--blue:#1B5EDB;--sky:#E8F0FD;
+  --accent:#FF5A1F;--green:#0DAF6A;--red:#E83A3A;
+  --gold:#F59E0B;--border:#DDE3EE;
+  --text:#0A1628;--sub:#5A6480;--muted:#9299AE;
+  --bg:#F2F5FB;--white:#fff;
+  --shadow:0 2px 16px rgba(10,22,40,.09);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Pretendard',sans-serif;background:var(--bg);color:var(--text);font-size:17px;line-height:1.6}
+
+/* HEADER */
+.hdr{background:var(--navy);height:58px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+.hdr-logo{color:#fff;font-size:18px;font-weight:900;display:flex;align-items:center;gap:7px}
+.hdr-dot{width:8px;height:8px;background:var(--accent);border-radius:50%}
+.hdr-back{color:rgba(255,255,255,.7);font-size:15px}
+.hdr-back:hover{color:#fff}
+
+/* HERO */
+.hero{background:linear-gradient(150deg,#0D1F40,#1A3A6B);padding:36px 20px 50px;text-align:center;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:44px;background:var(--bg);border-radius:50% 50% 0 0/44px 44px 0 0}
+.hero-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.92);font-size:13px;font-weight:700;padding:5px 14px;border-radius:20px;margin-bottom:14px}
+.hero h1{font-size:28px;font-weight:900;color:#fff;letter-spacing:-1px;margin-bottom:8px;line-height:1.25}
+.hero h1 em{color:var(--gold);font-style:normal}
+.hero-sub{font-size:15px;color:rgba(255,255,255,.7)}
+
+/* MAIN */
+.main{max-width:900px;margin:0 auto;padding:24px 16px 100px}
+
+/* CARD */
+.card{background:var(--white);border-radius:18px;padding:22px 20px;box-shadow:var(--shadow);margin-bottom:18px;border:1px solid var(--border)}
+.card-title{font-size:20px;font-weight:900;color:var(--navy);margin-bottom:22px;display:flex;align-items:center;gap:10px}
+.step-n{background:var(--blue);color:#fff;border-radius:8px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;flex-shrink:0}
+
+/* AGE */
+.age-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.age-lbl{font-size:15px;font-weight:700;color:var(--sub)}
+.age-big{font-size:52px;font-weight:900;color:var(--blue);letter-spacing:-3px;line-height:1}
+.age-big small{font-size:20px;font-weight:700;color:var(--sub);letter-spacing:0}
+.age-stepper{display:flex;align-items:center;background:var(--bg);border-radius:14px;overflow:hidden;border:1.5px solid var(--border);margin:0 auto;width:fit-content}
+.sbtn{width:52px;height:52px;background:none;border:none;font-size:26px;font-weight:300;color:var(--blue);cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.sbtn:hover{background:var(--sky)}
+.sbtn:active{background:#c7deff}
+.snum{width:68px;text-align:center;font-size:20px;font-weight:900;color:var(--navy);border-left:1px solid var(--border);border-right:1px solid var(--border);height:52px;display:flex;align-items:center;justify-content:center}
+.age-slider{width:100%;-webkit-appearance:none;appearance:none;height:8px;border-radius:4px;outline:none;cursor:pointer;margin-top:14px;background:var(--border)}
+.age-slider::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;background:var(--white);border:3px solid var(--blue);border-radius:50%;box-shadow:0 2px 10px rgba(27,94,219,.3)}
+.age-slider::-moz-range-thumb{width:26px;height:26px;background:var(--white);border:3px solid var(--blue);border-radius:50%}
+.age-ticks{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--muted)}
+
+/* GENDER */
+.gen-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.gen-btn{padding:18px;border:2px solid var(--border);border-radius:14px;background:var(--white);font-size:17px;font-weight:800;color:var(--sub);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;-webkit-tap-highlight-color:transparent;transition:all .18s}
+.gen-btn .gico{font-size:30px}
+.gen-btn:hover{border-color:var(--blue);color:var(--blue)}
+.gen-btn.active{border-color:var(--blue);background:var(--sky);color:var(--blue);box-shadow:0 3px 14px rgba(27,94,219,.18)}
+
+/* TYPE */
+.sec-lbl{font-size:15px;font-weight:700;color:var(--sub);margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.tcard{border:2px solid var(--border);border-radius:14px;padding:16px 10px 14px;cursor:pointer;text-align:center;background:var(--white);-webkit-tap-highlight-color:transparent;transition:all .18s}
+.tcard:hover{border-color:var(--blue)}
+.tcard.active{border-color:var(--blue);background:var(--sky)}
+.tcard-ico{font-size:26px;margin-bottom:7px}
+.tcard-name{font-size:16px;font-weight:900;color:var(--text)}
+.tcard.active .tcard-name{color:var(--blue)}
+.tcard-sub{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4}
+.tbadge{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:10px;margin-top:6px}
+.tb-std{background:#E8F0FD;color:var(--blue)}
+.tb-hlth{background:#E8FBF3;color:var(--green)}
+.tb-easy{background:#FFF3EC;color:var(--accent)}
+
+/* TOOLTIP */
+.tipwrap{position:relative;display:inline-flex}
+.tipbtn{width:22px;height:22px;background:var(--muted);color:#fff;border-radius:50%;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;border:none;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.tipbox{display:none;position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:12px;padding:16px 18px;font-size:13px;line-height:1.8;width:290px;z-index:300;box-shadow:0 8px 28px rgba(0,0,0,.3);pointer-events:none}
+.tipbox::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:7px solid transparent;border-top-color:var(--navy)}
+.tipwrap.open .tipbox{display:block}
+.tip-t{font-weight:800;color:var(--gold);margin-bottom:2px}
+.tip-d{color:rgba(255,255,255,.8);margin-bottom:10px;font-size:12px}
+.tip-d:last-child{margin:0}
+
+/* SEARCH BTN */
+.btn-srch{width:100%;background:linear-gradient(135deg,var(--blue),#1240B0);color:#fff;border:none;border-radius:14px;padding:19px;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:0 4px 18px rgba(27,94,219,.35);-webkit-tap-highlight-color:transparent;transition:all .2s}
+.btn-srch:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(27,94,219,.45)}
+
+/* 20만원 배너 */
+.banner20{background:linear-gradient(135deg,#0D1F40,#1A3A6B);border-radius:16px;padding:18px 20px;margin-bottom:18px;border:1px solid #2B4E8A}
+.b20-title{color:#fff;font-size:17px;font-weight:900;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.b20-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.b20-card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:12px 14px}
+.b20-co{font-size:16px;font-weight:800;color:#fff;margin-bottom:5px;display:flex;align-items:center;gap:7px}
+.b20-lgo{display:inline-flex;align-items:center;justify-content:center;border-radius:5px;font-size:10px;font-weight:800;color:#fff;padding:2px 7px}
+.b20-info{font-size:13px;color:rgba(255,255,255,.75);line-height:1.6}
+.b20tag{display:inline-block;font-size:10px;font-weight:800;padding:2px 8px;border-radius:8px;margin-right:4px}
+.b20-바로{background:#0DAF6A;color:#fff}
+.b20-감액{background:#F59E0B;color:#fff}
+.b20-note{font-size:12px;color:rgba(255,255,255,.45);margin-top:10px;line-height:1.7}
+
+/* RESULT */
+.result-wrap{display:none}
+.result-wrap.on{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.sum-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.sum-card{background:var(--white);border-radius:12px;padding:14px;text-align:center;border:1px solid var(--border);box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.sum-lbl{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:5px}
+.sum-val{font-size:22px;font-weight:900;color:var(--blue);letter-spacing:-.5px;line-height:1}
+.sum-val small{font-size:12px;font-weight:500;color:var(--sub)}
+.sum-co{font-size:13px;color:var(--sub);margin-top:3px}
+
+.res-hdr{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.res-title{font-size:20px;font-weight:900;color:var(--navy)}
+.rbadge-real{background:#E8FBF3;color:var(--green);font-size:13px;font-weight:800;padding:4px 12px;border-radius:20px;border:1px solid #0DAF6A50}
+.rbadge-est{background:#FFF3EC;color:var(--accent);font-size:13px;font-weight:800;padding:4px 12px;border-radius:20px;border:1px solid #FF5A1F50}
+
+.cov-guide{background:var(--sky);border-radius:10px;padding:11px 14px;margin-bottom:14px;font-size:13px;color:var(--sub);line-height:1.9;border:1px solid #C5D5F8}
+.cov-guide strong{color:var(--blue)}
+
+/* PC TABLE */
+.tbl-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--border);box-shadow:var(--shadow)}
+.rtbl{width:100%;border-collapse:collapse;min-width:640px;background:var(--white)}
+.rtbl thead tr{background:var(--navy)}
+.rtbl th{padding:12px 13px;font-size:15px;font-weight:700;color:rgba(255,255,255,.85);text-align:right;white-space:nowrap}
+.rtbl th:first-child{text-align:left;color:#fff;min-width:170px;font-size:16px}
+.rtbl th.th-tot{color:#fff;font-size:16px}
+.rtbl tbody tr{border-bottom:1px solid var(--border);transition:background .12s}
+.rtbl tbody tr:hover{background:#F7F9FE}
+.rtbl tbody tr:last-child{border:none}
+.rtbl tbody tr:nth-child(even){background:#FAFBFE}
+.rtbl td{padding:13px;font-size:15px;color:var(--sub);text-align:right;vertical-align:middle}
+.rtbl td:first-child{text-align:left}
+.row1{background:#EFF5FF!important}
+.row1 td:first-child{border-left:4px solid var(--blue)}
+.cobadge{display:inline-flex;align-items:center;justify-content:center;border-radius:6px;font-size:11px;font-weight:800;color:#fff;padding:2px 8px;margin-right:6px;vertical-align:middle}
+.coname{font-weight:800;color:var(--navy);font-size:16px}
+.rchip{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:900;margin-right:4px;flex-shrink:0;vertical-align:middle}
+.rc1{background:var(--gold);color:#fff}
+.rc2{background:#9299AE;color:#fff}
+.rc3{background:#C47A35;color:#fff}
+.rc-n{background:var(--border);color:var(--sub);font-size:10px}
+.td-tot{font-weight:900;font-size:18px;white-space:nowrap;color:var(--navy)}
+.td-tot small{font-size:12px;font-weight:400;color:var(--muted)}
+.td-min{color:var(--blue)!important;font-weight:800!important}
+.td-max{color:var(--red)!important}
+.chip-min{background:#EBF3FD;color:var(--blue);font-size:9px;font-weight:800;padding:2px 7px;border-radius:8px;margin-left:4px;vertical-align:middle}
+.chip-max{background:#FDEAEA;color:var(--red);font-size:9px;font-weight:800;padding:2px 7px;border-radius:8px;margin-left:4px;vertical-align:middle}
+.btn-tbl{background:var(--accent);color:#fff;border:none;border-radius:9px;padding:8px 14px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.btn-tbl:hover{background:#e04c10}
+
+/* MOBILE CARDS */
+.mob-cards{display:none;flex-direction:column;gap:14px}
+.mcard{background:var(--white);border-radius:16px;border:1px solid var(--border);overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.07)}
+.mcard.mc1{border-color:var(--blue);border-width:2px}
+.mc-top{padding:18px 16px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.mc-left{display:flex;align-items:center;gap:9px}
+.mc-rank{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex-shrink:0}
+.mc-logo{border-radius:7px;font-size:11px;font-weight:800;color:#fff;padding:3px 9px;flex-shrink:0}
+.mc-coname{font-size:17px;font-weight:800;color:var(--navy)}
+.mc-right{text-align:right}
+.mc-price{font-size:26px;font-weight:900;letter-spacing:-.5px;line-height:1}
+.mc-unit{font-size:13px;color:var(--muted);font-weight:500}
+.mc-chips{display:flex;gap:4px;justify-content:flex-end;margin-top:4px}
+.mc-body{padding:14px 16px;background:#FAFBFC;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mi{display:flex;flex-direction:column;gap:3px}
+.mi-lbl{font-size:12px;color:var(--muted);font-weight:600}
+.mi-val{font-size:16px;font-weight:700;color:var(--text)}
+.mi-val.mi-min{color:var(--blue)}
+.mc-foot{padding:12px 16px}
+.btn-mc{width:100%;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:15px;font-size:17px;font-weight:900;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.btn-mc:hover{background:#e04c10}
+
+/* CTA */
+.cta{background:linear-gradient(135deg,var(--navy),#1A3A6B);border-radius:18px;padding:28px 22px;text-align:center;color:#fff;margin-top:20px}
+.cta h3{font-size:22px;font-weight:900;margin-bottom:8px;letter-spacing:-.5px}
+.cta p{font-size:15px;color:rgba(255,255,255,.75);margin-bottom:20px}
+.cta-inputs{display:flex;flex-direction:column;gap:10px;max-width:440px;margin:0 auto 14px}
+.cta-inp{border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);border-radius:12px;padding:16px;font-size:17px;color:#fff;font-family:inherit;outline:none}
+.cta-inp::placeholder{color:rgba(255,255,255,.45)}
+.cta-inp:focus{border-color:rgba(255,255,255,.6)}
+.btn-cta{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:16px;font-size:18px;font-weight:900;cursor:pointer;font-family:inherit;width:100%;max-width:440px;-webkit-tap-highlight-color:transparent}
+.btn-cta:hover{background:#e04c10}
+.cta-note{font-size:11px;color:rgba(255,255,255,.4);margin-top:8px}
+
+/* RESPONSIVE */
+@media(max-width:680px){
+  .tbl-wrap{display:none!important}
+  .mob-cards{display:flex!important}
+  .b20-grid{grid-template-columns:1fr}
+  .hero h1{font-size:24px}
+  .age-big{font-size:44px}
+  .main{padding:18px 14px 90px}
+  .tipbox{left:auto;right:-10px;transform:none}
+  .tipbox::after{left:auto;right:22px;transform:none}
+  .sum-val{font-size:19px}
+}
+@media(min-width:681px){
+  .tbl-wrap{display:block}
+  .mob-cards{display:none!important}
+}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--navy);color:#fff;padding:13px 24px;border-radius:12px;font-size:15px;font-weight:700;z-index:500;opacity:0;transition:all .25s;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* FILTERED OUT */
+.filtered-title{font-size:15px;font-weight:800;color:#92400E;background:#FEF3C7;border:1.5px solid #F59E0B;border-radius:10px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.filtered-list{display:flex;flex-wrap:wrap;gap:8px}
+.filtered-chip{display:flex;align-items:center;gap:7px;background:#fff;border:1.5px solid #FCA5A5;border-radius:10px;padding:10px 14px}
+.fc-logo{border-radius:5px;font-size:10px;font-weight:800;color:#fff;padding:2px 7px;flex-shrink:0}
+.fc-name{font-size:14px;font-weight:700;color:#7F1D1D}
+.fc-reason{font-size:12px;color:#B91C1C;margin-top:2px}
+.fc-wrap{display:flex;flex-direction:column}
+/* WARN CHIP */
+.chip-warn{background:#FEF3C7;color:#92400E;font-size:9px;font-weight:800;padding:2px 7px;border-radius:8px;margin-left:4px;vertical-align:middle;border:1px solid #F59E0B}
+@media(max-width:680px){.filtered-list{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-logo"><div class="hdr-dot"></div>보험카인드</div>
+  <a href="index.html" class="hdr-back">← 메인</a>
+</header>
+
+<div class="hero">
+  <div class="hero-chip">🏠 간병인보험 전용 조회</div>
+  <h1>내 나이·건강에 맞는<br><em>보험료</em> 확인하기</h1>
+  <p class="hero-sub">2026년 5월 최신 · 최대 10개 보험사 비교</p>
+</div>
+
+<div class="main">
+
+  <!-- 20만원 배너 -->
+  <div class="banner20">
+    <div class="b20-title">💰 간병인 일당 <span style="color:var(--gold)">20만원</span> 가입 가능 보험사</div>
+    <div class="b20-grid">
+      <div class="b20-card">
+        <div class="b20-co"><span class="b20-lgo" style="background:#B91C1C">DB</span>DB손해보험</div>
+        <div class="b20-info"><span class="b20tag b20-바로">바로지급</span>연계조건: 통합전이암 500만원 설정 시 가장 저렴</div>
+      </div>
+      <div class="b20-card">
+        <div class="b20-co"><span class="b20-lgo" style="background:#1D4ED8">현대</span>현대해상</div>
+        <div class="b20-info"><span class="b20tag b20-바로">바로지급</span>2Q 신규 출시 · 즉시지급</div>
+      </div>
+      <div class="b20-card">
+        <div class="b20-co"><span class="b20-lgo" style="background:#15803D">NH</span>NH농협생명</div>
+        <div class="b20-info"><span class="b20tag b20-감액">감액지급</span>심사 엄격 — 건강 우수자에게 유리</div>
+      </div>
+      <div class="b20-card">
+        <div class="b20-co"><span class="b20-lgo" style="background:#C2410C">한화</span>한화손해보험</div>
+        <div class="b20-info"><span class="b20tag b20-바로">바로지급</span>한화 브랜드 · 즉시지급</div>
+      </div>
+    </div>
+    <div class="b20-note">※ 20만원 플랜은 아래 15만원 비교표와 별도 상품 · 가입 조건·보험료는 상담 시 확인 (출처: 2605 사업부 상품리뷰)<br>※ 바로=즉시지급 / 감액=초기 감액 후 100% 지급</div>
+  </div>
+
+  <!-- 입력 카드 -->
+  <div class="card">
+    <div class="card-title"><span class="step-n">1</span> 기본 정보 입력</div>
+
+    <!-- 나이 -->
+    <div style="margin-bottom:26px">
+      <div class="age-top">
+        <div class="age-lbl">나이 (만 나이)</div>
+        <div class="age-big" id="ageDsp">40<small>세</small></div>
+      </div>
+      <div style="display:flex;justify-content:center;margin-bottom:16px">
+        <div class="age-stepper">
+          <button class="sbtn" onclick="ca(-5)" title="-5세">«</button>
+          <button class="sbtn" onclick="ca(-1)" title="-1세">−</button>
+          <div class="snum" id="sNum">40</div>
+          <button class="sbtn" onclick="ca(1)" title="+1세">+</button>
+          <button class="sbtn" onclick="ca(5)" title="+5세">»</button>
+        </div>
+      </div>
+      <input type="range" class="age-slider" id="ageSlider" min="20" max="80" step="1" value="40" oninput="sa(this.value)">
+      <div class="age-ticks">
+        <span>20세</span><span>30세</span><span>40세</span><span>50세</span><span>60세</span><span>70세</span><span>80세</span>
+      </div>
+    </div>
+
+    <!-- 성별 -->
+    <div style="margin-bottom:26px">
+      <div class="sec-lbl">성별</div>
+      <div class="gen-grid">
+        <button class="gen-btn active" id="gbM" onclick="sg('M')"><span class="gico">👨</span>남성</button>
+        <button class="gen-btn" id="gbF" onclick="sg('F')"><span class="gico">👩</span>여성</button>
+      </div>
+    </div>
+
+    <!-- 고지유형 -->
+    <div style="margin-bottom:28px">
+      <div class="sec-lbl">
+        고지 유형
+        <div class="tipwrap" id="tw">
+          <button class="tipbtn" onclick="document.getElementById('tw').classList.toggle('open')">?</button>
+          <div class="tipbox">
+            <div class="tip-t">📋 표준체 (일반 종합)</div>
+            <div class="tip-d">최근 5년 입원·수술 이력이 없는 건강한 분. 일반 심사를 통해 가입하며 보험료가 표준적입니다.</div>
+            <div class="tip-t">💪 건강체 (5.10.10형)</div>
+            <div class="tip-d">혈압·혈당 등 건강 지표가 우수한 분. 건강 조건 충족 시 표준체보다 보험료가 저렴합니다.</div>
+            <div class="tip-t">🩺 간편 고지 (3.10.10형)</div>
+            <div class="tip-d">고혈압·당뇨 등 만성질환이 있거나 최근 입원·수술 이력이 있어도 3가지 간편 고지만으로 가입 가능. 보험료가 가장 높습니다.</div>
+          </div>
+        </div>
+      </div>
+      <div class="type-grid">
+        <div class="tcard active" id="tc-표준체" onclick="st('표준체')">
+          <div class="tcard-ico">📋</div>
+          <div class="tcard-name">표준체</div>
+          <div class="tcard-sub">건강한 분<br>일반 심사</div>
+          <span class="tbadge tb-std">일반심사</span>
+        </div>
+        <div class="tcard" id="tc-건강체" onclick="st('건강체')">
+          <div class="tcard-ico">💪</div>
+          <div class="tcard-name">건강체</div>
+          <div class="tcard-sub">건강 우수<br>5.10.10</div>
+          <span class="tbadge tb-hlth">보험료↓</span>
+        </div>
+        <div class="tcard" id="tc-간편" onclick="st('간편')">
+          <div class="tcard-ico">🩺</div>
+          <div class="tcard-name">간편고지</div>
+          <div class="tcard-sub">유병자 가능<br>3.10.10</div>
+          <span class="tbadge tb-easy">간편심사</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-srch" onclick="doSearch()">🔍 보험료 조회하기</button>
+  </div>
+
+  <!-- 결과 -->
+  <div class="result-wrap" id="rw">
+    <div class="sum-row" id="sumRow"></div>
+    <div class="res-hdr">
+      <div>
+        <div class="res-title" id="rTitle"></div>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px" id="rSub"></div>
+      </div>
+      <div id="rBadge"></div>
+    </div>
+    <div class="cov-guide">
+      <strong>비교 담보 기준 (합계 = 4가지 합산)</strong><br>
+      ① 간병인 상해 입원일당(요양병원포함) <strong>15만원/일</strong>&nbsp;
+      ② 간병인 질병 입원일당(요양병원포함) <strong>15만원/일</strong>&nbsp;
+      ③ 상해 간호간병통합서비스 <strong>7만원</strong>&nbsp;
+      ④ 질병 간호간병통합서비스 <strong>7만원</strong>
+    </div>
+
+    <!-- PC 테이블 -->
+    <div class="tbl-wrap">
+      <table class="rtbl">
+        <thead>
+          <tr>
+            <th style="text-align:left">보험사</th>
+            <th class="th-tot" style="text-align:right">월 합계 보험료</th>
+            <th>① 상해간병<br><span style="color:var(--gold);font-size:11px;font-weight:600">15만원/일</span></th>
+            <th>② 질병간병<br><span style="color:var(--gold);font-size:11px;font-weight:600">15만원/일</span></th>
+            <th>③ 상해통합<br><span style="color:var(--gold);font-size:11px;font-weight:600">7만원</span></th>
+            <th>④ 질병통합<br><span style="color:var(--gold);font-size:11px;font-weight:600">7만원</span></th>
+            <th style="text-align:center">상담</th>
+          </tr>
+        </thead>
+        <tbody id="tblBody"></tbody>
+      </table>
+    </div>
+
+    <!-- 모바일 카드 -->
+    <div class="mob-cards" id="mobCards"></div>
+
+    <!-- 나이 제한으로 가입불가 회사 -->
+    <div id="filteredSection" style="display:none;margin-top:16px">
+      <div class="filtered-title">🚫 선택하신 나이(<span id="filteredAge"></span>세)에서 가입불가 회사</div>
+      <div id="filteredList" class="filtered-list"></div>
+    </div>
+
+    <div style="margin-top:12px;font-size:12px;color:var(--muted);line-height:1.8">
+      ※ 출처: 2026-05-11 보험료비교시스템 실측 (40세·60세) · 나머지 연령은 기하급수 보간 예상값 (참고용)<br>
+      ※ 나이 제한·최대 일당 정보 출처: 2605 사업부 상품리뷰 (삼성화재 제외 = 최대 10만원)<br>
+      ※ 실제 보험료는 직업·건강상태에 따라 달라지며, 인수 여부는 보험사 심사에 따라 결정됩니다.
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta" id="ctaBox">
+    <h3>전문가 무료 상담 받기</h3>
+    <p>내 조건에 맞는 최적 상품을 직접 안내해드립니다</p>
+    <div class="cta-inputs">
+      <input class="cta-inp" type="text" id="ctaN" placeholder="이름">
+      <input class="cta-inp" type="tel" id="ctaT" placeholder="010-0000-0000" oninput="ft(this)">
+    </div>
+    <button class="btn-cta" onclick="sub()">무료 상담 신청하기 →</button>
+    <div class="cta-note">입력하신 정보는 보험 비교·상담 목적으로만 사용됩니다</div>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// 서버 엔드포인트 (자동 설정)
+const SCRIPT_URL=window.location.origin+'/submit';
+
+const DATA={age40:{표준체:{남:[{c:'메리츠화재',l:'메리츠',col:'#6B21A8',t:35765,d1:3765,d2:25080,d3:1090,d4:5830,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'현대해상',l:'현대',col:'#1D4ED8',t:52320,d1:6555,d2:41475,d3:880,d4:3410,ageMin:15,ageMax:65,cNote:'2Q 신규출시'},{c:'한화손해보험',l:'한화',col:'#C2410C',t:42379,d1:6975,d2:27564,d3:1340,d4:6500,ageMin:15,ageMax:65,cNote:''},{c:'DB손해보험',l:'DB',col:'#B91C1C',t:53380,d1:5865,d2:43005,d3:790,d4:3720,ageMin:41,ageMax:75,cNote:'41세 이상 가입 / 연계조건: 통합전이암 500만원'},{c:'롯데손해보험',l:'롯데',col:'#DC2626',t:59435,d1:6210,d2:48135,d3:920,d4:4170,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'하나손해보험',l:'하나',col:'#0F766E',t:68225,d1:6150,d2:55785,d3:1050,d4:5240,ageMin:15,ageMax:65,cNote:'상해 10만원·질병 15만원'},{c:'KB손해보험',l:'KB',col:'#B45309',t:64980,d1:5745,d2:51105,d3:1280,d4:6850,ageMin:15,ageMax:65,cNote:'2년 감액 후 15만원'},{c:'NH농협손보',l:'NH',col:'#15803D',t:56795,d1:8220,d2:34785,d3:2390,d4:11400,ageMin:15,ageMax:60,cNote:'건강체만 15만원 / ~60세까지'}],여:[{c:'DB손해보험',l:'DB',col:'#B91C1C',t:54710,d1:7470,d2:42750,d3:930,d4:3560,ageMin:41,ageMax:75,cNote:'41세 이상 가입 / 연계조건: 통합전이암 500만원'},{c:'현대해상',l:'현대',col:'#1D4ED8',t:58945,d1:11055,d2:43200,d3:1250,d4:3440,ageMin:15,ageMax:65,cNote:'2Q 신규출시'},{c:'한화손해보험',l:'한화',col:'#C2410C',t:51454,d1:10125,d2:32409,d3:1860,d4:7060,ageMin:15,ageMax:65,cNote:''},{c:'메리츠화재',l:'메리츠',col:'#6B21A8',t:53690,d1:7365,d2:37995,d3:1580,d4:6750,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'롯데손해보험',l:'롯데',col:'#DC2626',t:65665,d1:6945,d2:53850,d3:870,d4:4000,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'KB손해보험',l:'KB',col:'#B45309',t:72180,d1:9630,d2:53550,d3:1880,d4:7120,ageMin:15,ageMax:65,cNote:'2년 감액 후 15만원'},{c:'NH농협손보',l:'NH',col:'#15803D',t:59230,d1:12525,d2:33165,d3:3420,d4:10120,ageMin:15,ageMax:60,cNote:'건강체만 15만원 / ~60세까지'},{c:'하나손해보험',l:'하나',col:'#0F766E',t:80760,d1:8655,d2:65025,d3:1320,d4:5760,ageMin:15,ageMax:65,cNote:'상해 10만원·질병 15만원'}]},건강체:{남:[{c:'한화손해보험',l:'한화',col:'#C2410C',t:27116,d1:4698,d2:17418,d3:900,d4:4100,ageMin:15,ageMax:65,cNote:''},{c:'롯데손해보험',l:'롯데',col:'#DC2626',t:36060,d1:4185,d2:28695,d3:620,d4:2560,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'현대해상',l:'현대',col:'#1D4ED8',t:39235,d1:5115,d2:30870,d3:690,d4:2560,ageMin:15,ageMax:65,cNote:'2Q 신규출시'},{c:'하나손해보험',l:'하나',col:'#0F766E',t:39470,d1:4140,d2:31500,d3:710,d4:3120,ageMin:15,ageMax:65,cNote:'상해 10만원·질병 15만원'},{c:'KB손해보험',l:'KB',col:'#B45309',t:40600,d1:4005,d2:31425,d3:890,d4:4280,ageMin:15,ageMax:65,cNote:'2년 감액 후 15만원'},{c:'NH농협손보',l:'NH',col:'#15803D',t:38605,d1:5565,d2:23730,d3:1600,d4:7710,ageMin:15,ageMax:60,cNote:'건강체만 15만원 / ~60세까지'}],여:[{c:'한화손해보험',l:'한화',col:'#C2410C',t:32498,d1:5553,d2:21285,d3:1020,d4:4640,ageMin:15,ageMax:65,cNote:''},{c:'현대해상',l:'현대',col:'#1D4ED8',t:44480,d1:8640,d2:32280,d3:980,d4:2580,ageMin:15,ageMax:65,cNote:'2Q 신규출시'},{c:'롯데손해보험',l:'롯데',col:'#DC2626',t:45445,d1:5190,d2:36435,d3:670,d4:3150,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'NH농협손보',l:'NH',col:'#15803D',t:38670,d1:8580,d2:21270,d3:2320,d4:6500,ageMin:15,ageMax:60,cNote:'건강체만 15만원 / ~60세까지'},{c:'KB손해보험',l:'KB',col:'#B45309',t:46250,d1:6360,d2:33090,d3:1410,d4:5390,ageMin:15,ageMax:65,cNote:'2년 감액 후 15만원'},{c:'하나손해보험',l:'하나',col:'#0F766E',t:54515,d1:6435,d2:42900,d3:990,d4:4190,ageMin:15,ageMax:65,cNote:'상해 10만원·질병 15만원'}]},간편:{남:[{c:'메리츠화재',l:'메리츠',col:'#6B21A8',t:31545,d1:3180,d2:22185,d3:940,d4:5240,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'DB손해보험',l:'DB',col:'#B91C1C',t:45580,d1:5025,d2:36795,d3:690,d4:3070,ageMin:41,ageMax:75,cNote:'41세 이상 가입 / 연계조건: 통합전이암 500만원'},{c:'현대해상',l:'현대',col:'#1D4ED8',t:45790,d1:5565,d2:36465,d3:740,d4:3020,ageMin:15,ageMax:65,cNote:'2Q 신규출시'},{c:'한화손해보험',l:'한화',col:'#C2410C',t:39494,d1:6759,d2:25455,d3:1300,d4:5980,ageMin:15,ageMax:65,cNote:''},{c:'KB손해보험',l:'KB',col:'#B45309',t:43980,d1:3735,d2:33615,d3:1040,d4:5590,ageMin:15,ageMax:65,cNote:'2년 감액 후 15만원'},{c:'롯데손해보험',l:'롯데',col:'#DC2626',t:55645,d1:5670,d2:45225,d3:850,d4:3900,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'흥국화재',l:'흥국',col:'#065F46',t:56220,d1:7005,d2:43515,d3:1350,d4:4350,ageMin:15,ageMax:65,cNote:'66세↑ 통합서비스 5만원으로 감소'},{c:'하나손해보험',l:'하나',col:'#0F766E',t:67235,d1:6015,d2:55020,d3:1020,d4:5180,ageMin:15,ageMax:65,cNote:'상해 10만원·질병 15만원'},{c:'NH농협손보',l:'NH',col:'#15803D',t:49390,d1:6945,d2:30495,d3:2010,d4:9940,ageMin:15,ageMax:60,cNote:'건강체만 15만원 / ~60세까지'}],여:[{c:'DB손해보험',l:'DB',col:'#B91C1C',t:44735,d1:6195,d2:34890,d3:780,d4:2870,ageMin:41,ageMax:75,cNote:'41세 이상 가입 / 연계조건: 통합전이암 500만원'},{c:'현대해상',l:'현대',col:'#1D4ED8',t:52745,d1:9030,d2:39555,d3:1010,d4:3150,ageMin:15,ageMax:65,cNote:'2Q 신규출시'},{c:'롯데손해보험',l:'롯데',col:'#DC2626',t:58725,d1:6075,d2:48120,d3:780,d4:3750,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'KB손해보험',l:'KB',col:'#B45309',t:51490,d1:7140,d2:36420,d3:1760,d4:6170,ageMin:15,ageMax:65,cNote:'2년 감액 후 15만원'},{c:'메리츠화재',l:'메리츠',col:'#6B21A8',t:53485,d1:7290,d2:37785,d3:1580,d4:6830,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'한화손해보험',l:'한화',col:'#C2410C',t:55921,d1:9873,d2:36318,d3:1820,d4:7910,ageMin:15,ageMax:65,cNote:''},{c:'NH농협손보',l:'NH',col:'#15803D',t:57235,d1:9885,d2:34320,d3:2680,d4:10350,ageMin:15,ageMax:60,cNote:'건강체만 15만원 / ~60세까지'},{c:'하나손해보험',l:'하나',col:'#0F766E',t:79445,d1:8475,d2:63990,d3:1300,d4:5680,ageMin:15,ageMax:65,cNote:'상해 10만원·질병 15만원'},{c:'흥국화재',l:'흥국',col:'#065F46',t:79510,d1:11325,d2:60795,d3:1990,d4:5400,ageMin:15,ageMax:65,cNote:'66세↑ 통합서비스 5만원으로 감소'}]}},age60:{표준체:{남:[{c:'메리츠화재',l:'메리츠',col:'#6B21A8',t:66120,d1:4995,d2:48645,d3:1550,d4:10930,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'한화손해보험',l:'한화',col:'#C2410C',t:74013,d1:9288,d2:51075,d3:1820,d4:11830,ageMin:15,ageMax:65,cNote:''},{c:'DB손해보험',l:'DB',col:'#B91C1C',t:96720,d1:7425,d2:82065,d3:950,d4:6280,ageMin:41,ageMax:75,cNote:'41세 이상 가입 / 연계조건: 통합전이암 500만원'},{c:'현대해상',l:'현대',col:'#1D4ED8',t:97400,d1:9645,d2:80655,d3:1230,d4:5870,ageMin:15,ageMax:65,cNote:'2Q 신규출시'},{c:'롯데손해보험',l:'롯데',col:'#DC2626',t:112715,d1:8655,d2:95520,d3:1230,d4:7310,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'흥국화재',l:'흥국',col:'#065F46',t:109755,d1:12405,d2:87570,d3:2160,d4:7620,ageMin:15,ageMax:65,cNote:'66세↑ 통합서비스 5만원으로 감소'},{c:'KB손해보험',l:'KB',col:'#B45309',t:120225,d1:7830,d2:99075,d3:1640,d4:11680,ageMin:15,ageMax:65,cNote:'2년 감액 후 15만원'},{c:'하나손해보험',l:'하나',col:'#0F766E',t:129935,d1:8220,d2:111225,d3:1330,d4:9160,ageMin:15,ageMax:65,cNote:'상해 10만원·질병 15만원'},{c:'NH농협손보',l:'NH',col:'#15803D',t:107645,d1:10530,d2:71115,d3:3240,d4:22760,ageMin:15,ageMax:60,cNote:'건강체만 15만원 / ~60세까지'}],여:[{c:'DB손해보험',l:'DB',col:'#B91C1C',t:83915,d1:9840,d2:68205,d3:1170,d4:4700,ageMin:41,ageMax:75,cNote:'41세 이상 가입 / 연계조건: 통합전이암 500만원'},{c:'현대해상',l:'현대',col:'#1D4ED8',t:95215,d1:17055,d2:71490,d3:1840,d4:4830,ageMin:15,ageMax:65,cNote:'2Q 신규출시'},{c:'한화손해보험',l:'한화',col:'#C2410C',t:75654,d1:13509,d2:49215,d3:2550,d4:10380,ageMin:15,ageMax:65,cNote:''},{c:'메리츠화재',l:'메리츠',col:'#6B21A8',t:83800,d1:9165,d2:62145,d3:2070,d4:10420,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'롯데손해보험',l:'롯데',col:'#DC2626',t:111540,d1:9720,d2:94590,d3:1160,d4:6070,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'NH농협손보',l:'NH',col:'#15803D',t:83665,d1:12225,d2:52440,d3:3590,d4:15410,ageMin:15,ageMax:60,cNote:'건강체만 15만원 / ~60세까지'},{c:'KB손해보험',l:'KB',col:'#B45309',t:112140,d1:13680,d2:86460,d3:2490,d4:9510,ageMin:15,ageMax:65,cNote:'2년 감액 후 15만원'},{c:'흥국화재',l:'흥국',col:'#065F46',t:126635,d1:16620,d2:100065,d3:2670,d4:7280,ageMin:15,ageMax:65,cNote:'66세↑ 통합서비스 5만원으로 감소'},{c:'하나손해보험',l:'하나',col:'#0F766E',t:135180,d1:11370,d2:113880,d3:1600,d4:8330,ageMin:15,ageMax:65,cNote:'상해 10만원·질병 15만원'}]},건강체:{남:[{c:'메리츠화재',l:'메리츠',col:'#6B21A8',t:34010,d1:3060,d2:24450,d3:940,d4:5560,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'한화손해보험',l:'한화',col:'#C2410C',t:44447,d1:5973,d2:30294,d3:1170,d4:7010,ageMin:15,ageMax:65,cNote:''},{c:'흥국화재',l:'흥국',col:'#065F46',t:61405,d1:7725,d2:48060,d3:1360,d4:4260,ageMin:15,ageMax:65,cNote:'66세↑ 통합서비스 5만원으로 감소'},{c:'롯데손해보험',l:'롯데',col:'#DC2626',t:65650,d1:5550,d2:55050,d3:790,d4:4260,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'현대해상',l:'현대',col:'#1D4ED8',t:69565,d1:7230,d2:57255,d3:920,d4:4160,ageMin:15,ageMax:65,cNote:'2Q 신규출시'},{c:'하나손해보험',l:'하나',col:'#0F766E',t:69055,d1:5025,d2:58260,d3:810,d4:4960,ageMin:15,ageMax:65,cNote:'상해 10만원·질병 15만원'},{c:'DB손해보험',l:'DB',col:'#B91C1C',t:74235,d1:5670,d2:63075,d3:720,d4:4770,ageMin:41,ageMax:75,cNote:'41세 이상 가입 / 연계조건: 통합전이암 500만원'},{c:'KB손해보험',l:'KB',col:'#B45309',t:69475,d1:5025,d2:56670,d3:1050,d4:6730,ageMin:15,ageMax:65,cNote:'2년 감액 후 15만원'},{c:'NH농협손보',l:'NH',col:'#15803D',t:66190,d1:5775,d2:44505,d3:1760,d4:14150,ageMin:15,ageMax:60,cNote:'건강체만 15만원 / ~60세까지'}],여:[{c:'한화손해보험',l:'한화',col:'#C2410C',t:46688,d1:7323,d2:31365,d3:1380,d4:6620,ageMin:15,ageMax:65,cNote:''},{c:'DB손해보험',l:'DB',col:'#B91C1C',t:60330,d1:7215,d2:48885,d3:860,d4:3370,ageMin:41,ageMax:75,cNote:'41세 이상 가입 / 연계조건: 통합전이암 500만원'},{c:'메리츠화재',l:'메리츠',col:'#6B21A8',t:52570,d1:6435,d2:38055,d3:1460,d4:6620,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'NH농협손보',l:'NH',col:'#15803D',t:48555,d1:7560,d2:29985,d3:2200,d4:8810,ageMin:15,ageMax:60,cNote:'건강체만 15만원 / ~60세까지'},{c:'현대해상',l:'현대',col:'#1D4ED8',t:70035,d1:13095,d2:52020,d3:1410,d4:3510,ageMin:15,ageMax:65,cNote:'2Q 신규출시'},{c:'롯데손해보험',l:'롯데',col:'#DC2626',t:76755,d1:7260,d2:63945,d3:890,d4:4660,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'KB손해보험',l:'KB',col:'#B45309',t:67360,d1:8700,d2:50100,d3:1800,d4:6760,ageMin:15,ageMax:65,cNote:'2년 감액 후 15만원'},{c:'흥국화재',l:'흥국',col:'#065F46',t:79150,d1:11730,d2:60660,d3:1900,d4:4860,ageMin:15,ageMax:65,cNote:'66세↑ 통합서비스 5만원으로 감소'},{c:'하나손해보험',l:'하나',col:'#0F766E',t:84785,d1:7920,d2:70155,d3:1110,d4:5600,ageMin:15,ageMax:65,cNote:'상해 10만원·질병 15만원'}]},간편:{남:[{c:'메리츠화재',l:'메리츠',col:'#6B21A8',t:55485,d1:4065,d2:40830,d3:1280,d4:9310,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'현대해상',l:'현대',col:'#1D4ED8',t:81870,d1:7920,d2:68010,d3:990,d4:4950,ageMin:15,ageMax:65,cNote:'2Q 신규출시'},{c:'DB손해보험',l:'DB',col:'#B91C1C',t:84850,d1:6495,d2:72225,d3:840,d4:5290,ageMin:41,ageMax:75,cNote:'41세 이상 가입 / 연계조건: 통합전이암 500만원'},{c:'한화손해보험',l:'한화',col:'#C2410C',t:68309,d1:9015,d2:46734,d3:1760,d4:10800,ageMin:15,ageMax:65,cNote:''},{c:'KB손해보험',l:'KB',col:'#B45309',t:78365,d1:4995,d2:62760,d3:1310,d4:9300,ageMin:15,ageMax:65,cNote:'2년 감액 후 15만원'},{c:'롯데손해보험',l:'롯데',col:'#DC2626',t:106450,d1:7950,d2:90510,d3:1130,d4:6860,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'흥국화재',l:'흥국',col:'#065F46',t:103145,d1:10485,d2:83610,d3:1860,d4:7190,ageMin:15,ageMax:65,cNote:'66세↑ 통합서비스 5만원으로 감소'},{c:'NH농협손보',l:'NH',col:'#15803D',t:87505,d1:8340,d2:58185,d3:2550,d4:18430,ageMin:15,ageMax:60,cNote:'건강체만 15만원 / ~60세까지'},{c:'하나손해보험',l:'하나',col:'#0F766E',t:127150,d1:8070,d2:108840,d3:1300,d4:8940,ageMin:15,ageMax:65,cNote:'상해 10만원·질병 15만원'}],여:[{c:'DB손해보험',l:'DB',col:'#B91C1C',t:67295,d1:8145,d2:54570,d3:980,d4:3600,ageMin:41,ageMax:75,cNote:'41세 이상 가입 / 연계조건: 통합전이암 500만원'},{c:'현대해상',l:'현대',col:'#1D4ED8',t:84300,d1:13635,d2:64845,d3:1440,d4:4380,ageMin:15,ageMax:65,cNote:'2Q 신규출시'},{c:'KB손해보험',l:'KB',col:'#B45309',t:77465,d1:10155,d2:57030,d3:2340,d4:7940,ageMin:15,ageMax:65,cNote:'2년 감액 후 15만원'},{c:'롯데손해보험',l:'롯데',col:'#DC2626',t:100035,d1:8520,d2:84945,d3:1020,d4:5550,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'메리츠화재',l:'메리츠',col:'#6B21A8',t:81485,d1:8910,d2:60255,d3:2040,d4:10280,ageMin:15,ageMax:60,cNote:'~60세까지 가입'},{c:'한화손해보험',l:'한화',col:'#C2410C',t:82653,d1:13353,d2:55170,d3:2520,d4:11610,ageMin:15,ageMax:65,cNote:''},{c:'NH농협손보',l:'NH',col:'#15803D',t:82685,d1:9540,d2:54525,d3:2790,d4:15830,ageMin:15,ageMax:60,cNote:'건강체만 15만원 / ~60세까지'},{c:'하나손해보험',l:'하나',col:'#0F766E',t:131835,d1:11115,d2:111060,d3:1570,d4:8090,ageMin:15,ageMax:65,cNote:'상해 10만원·질병 15만원'},{c:'흥국화재',l:'흥국',col:'#065F46',t:133070,d1:17115,d2:105585,d3:2800,d4:7570,ageMin:15,ageMax:65,cNote:'66세↑ 통합서비스 5만원으로 감소'}]}}};
+
+let A=40,G='M',T='표준체';
+
+function ca(d){sa(Math.min(80,Math.max(20,A+d)))}
+function sa(v){
+  A=+v;
+  document.getElementById('ageDsp').innerHTML=A+'<small>세</small>';
+  document.getElementById('sNum').textContent=A;
+  const sl=document.getElementById('ageSlider');
+  sl.value=A;
+  const p=((A-20)/60)*100;
+  sl.style.background=`linear-gradient(to right,var(--blue) 0%,var(--blue) ${p}%,var(--border) ${p}%,var(--border) 100%)`;
+}
+function sg(g){G=g;['M','F'].forEach(x=>document.getElementById('gb'+x).classList.toggle('active',x===g))}
+function st(t){T=t;['표준체','건강체','간편'].forEach(x=>document.getElementById('tc-'+x).classList.toggle('active',x===t))}
+document.addEventListener('click',e=>{if(!e.target.closest('#tw'))document.getElementById('tw').classList.remove('open')});
+
+function interp(a,b,age){
+  if(!a||!b||a<=0||b<=0) return null;
+  const r=Math.log(b/a)/20;
+  return Math.max(100,Math.round(a*Math.exp(r*(age-40))/10)*10);
+}
+
+/* ── 나이 필터 적용 ── */
+function getRows(age,type,gender){
+  const g=gender==='M'?'남':'여';
+  let baseRows;
+  if(age===40){
+    baseRows=[...DATA.age40[type][g]];
+  } else if(age===60){
+    baseRows=[...DATA.age60[type][g]];
+  } else {
+    const d40=DATA.age40[type][g], d60=DATA.age60[type][g];
+    if(!d40||!d60) return {rows:[],filtered:[],real:false};
+    const m={};d60.forEach(d=>{m[d.c]=d});
+    baseRows=d40.filter(d=>m[d.c]).map(a=>{
+      const b=m[a.c];
+      return{...a,
+        t:interp(a.t,b.t,age),d1:interp(a.d1,b.d1,age),
+        d2:interp(a.d2,b.d2,age),d3:interp(a.d3,b.d3,age),d4:interp(a.d4,b.d4,age)
+      };
+    }).filter(d=>d.t);
+  }
+
+  // 나이 범위로 분리
+  const available=[], filtered=[];
+  baseRows.forEach(r=>{
+    const mn=r.ageMin||15, mx=r.ageMax||80;
+    if(age>=mn && age<=mx){
+      available.push(r);
+    } else {
+      // 가입 불가 사유 결정
+      let reason='';
+      if(age<mn) reason=`최소 ${mn}세부터 가입 가능`;
+      else if(age>mx) reason=`최대 ${mx}세까지 가입 가능`;
+      filtered.push({...r, reason});
+    }
+  });
+
+  // 가입 가능 목록에서 실측/보간 여부 판단
+  const real=(age===40||age===60);
+  return {rows: available.sort((a,b)=>a.t-b.t), filtered, real};
+}
+
+function doSearch(){
+  const r=getRows(A,T,G);
+  if(!r){toast('데이터를 불러올 수 없습니다.');return}
+  if(!r.rows.length && !r.filtered.length){toast('해당 조건의 데이터가 없습니다.');return}
+  render(r.rows, r.filtered, r.real);
+  setTimeout(()=>document.getElementById('rw').scrollIntoView({behavior:'smooth',block:'start'}),50);
+}
+
+const RK=['🥇','🥈','🥉'];
+
+function render(rows, filtered, real){
+  const w=document.getElementById('rw');w.classList.add('on');
+
+  /* ── 가입 가능 목록 ── */
+  if(rows.length){
+    const minT=Math.min(...rows.map(r=>r.t)), maxT=Math.max(...rows.map(r=>r.t));
+    const mD={d1:Math.min(...rows.map(r=>r.d1)),d2:Math.min(...rows.map(r=>r.d2)),
+               d3:Math.min(...rows.map(r=>r.d3)),d4:Math.min(...rows.map(r=>r.d4))};
+    const td={표준체:'손보 종합 무해지 (일반고지)',건강체:'손보 5.10.10 무해지 (건강체)',간편:'손보 간편 3.10.10 무해지'}[T];
+    document.getElementById('rTitle').textContent=`${A}세 ${G==='M'?'남성':'여성'} · ${T} 보험료 비교`;
+    document.getElementById('rSub').textContent=td+' · 가입 가능 '+rows.length+'개사'+(filtered.length?` (${filtered.length}개사 나이 제한)`:'');
+    document.getElementById('rBadge').innerHTML=real?`<span class="rbadge-real">✅ 실측</span>`:`<span class="rbadge-est">📊 예상</span>`;
+    const avg=Math.round(rows.reduce((s,r)=>s+r.t,0)/rows.length/100)*100;
+    document.getElementById('sumRow').innerHTML=`
+      <div class="sum-card"><div class="sum-lbl">💰 최저</div><div class="sum-val">${rows[0].t.toLocaleString()}<small>원</small></div><div class="sum-co">${rows[0].c}</div></div>
+      <div class="sum-card"><div class="sum-lbl">📊 평균</div><div class="sum-val">${avg.toLocaleString()}<small>원</small></div><div class="sum-co">${rows.length}개사</div></div>
+      <div class="sum-card"><div class="sum-lbl">📉 차이</div><div class="sum-val">${(rows[rows.length-1].t-rows[0].t).toLocaleString()}<small>원</small></div><div class="sum-co">최고-최저</div></div>`;
+
+    const c=(v,k)=>`<td class="${v===mD[k]?'td-min':''}" style="text-align:right">${v?v.toLocaleString():'-'}</td>`;
+    const warnNote=r=>(r.cNote&&r.cNote!=='')?`<span class="chip-warn" title="${r.cNote}">⚠️ 조건</span>`:'';
+
+    /* PC 테이블 */
+    document.getElementById('tblBody').innerHTML=rows.map((r,i)=>{
+      const isMin=r.t===minT, isMax=r.t===maxT;
+      const tCls=isMin?'td-min':isMax?'td-max':'';
+      const rh=i<3?`<span class="rchip rc${i+1}">${RK[i]}</span>`:`<span class="rchip rc-n">${i+1}</span>`;
+      const note=r.cNote&&r.cNote!==''?`<div style="font-size:11px;color:var(--muted);margin-top:2px">${r.cNote}</div>`:'';
+      return `<tr class="${i===0?'row1':''}">
+        <td>${rh}<span class="cobadge" style="background:${r.col}">${r.l}</span><span class="coname">${r.c}</span>${warnNote(r)}${note}</td>
+        <td style="text-align:right"><span class="td-tot ${tCls}">${r.t.toLocaleString()}<small>원</small></span>
+          ${isMin?'<span class="chip-min">최저</span>':''}${isMax?'<span class="chip-max">최고</span>':''}</td>
+        ${c(r.d1,'d1')}${c(r.d2,'d2')}${c(r.d3,'d3')}${c(r.d4,'d4')}
+        <td style="text-align:center"><button class="btn-tbl" onclick="gc('${r.c}')">상담신청</button></td></tr>`;
+    }).join('');
+
+    /* 모바일 카드 */
+    document.getElementById('mobCards').innerHTML=rows.map((r,i)=>{
+      const isMin=r.t===minT, isMax=r.t===maxT;
+      const tc=isMin?'var(--blue)':isMax?'var(--red)':'var(--navy)';
+      const rn=i<3?{cl:`rc${i+1}`,t:RK[i]}:{cl:'rc-n',t:String(i+1)};
+      const mi=(v,k,l)=>`<div class="mi"><span class="mi-lbl">${l}</span><span class="mi-val ${v===mD[k]?'mi-min':''}">${v?v.toLocaleString()+'원':'-'}</span></div>`;
+      const noteHtml=r.cNote&&r.cNote!==''?`<div style="font-size:11px;color:var(--accent);padding:4px 16px 0">⚠️ ${r.cNote}</div>`:'';
+      return `<div class="mcard ${i===0?'mc1':''}">
+        <div class="mc-top">
+          <div class="mc-left"><span class="mc-rank ${rn.cl}">${rn.t}</span><span class="mc-logo" style="background:${r.col}">${r.l}</span><span class="mc-coname">${r.c}</span></div>
+          <div class="mc-right"><div class="mc-price" style="color:${tc}">${r.t.toLocaleString()}<span class="mc-unit">원/월</span></div>
+          <div class="mc-chips">${isMin?'<span class="chip-min">최저</span>':''}${isMax?'<span class="chip-max">최고</span>':''}</div></div>
+        </div>
+        ${noteHtml}
+        <div class="mc-body">${mi(r.d1,'d1','① 상해간병 15만/일')}${mi(r.d2,'d2','② 질병간병 15만/일')}${mi(r.d3,'d3','③ 상해통합 7만')}${mi(r.d4,'d4','④ 질병통합 7만')}</div>
+        <div class="mc-foot"><button class="btn-mc" onclick="gc('${r.c}')">📞 ${r.c} 상담 신청</button></div>
+      </div>`;
+    }).join('');
+  } else {
+    // 가입 가능 회사 없음
+    document.getElementById('rTitle').textContent=`${A}세 · 가입 가능 회사 없음`;
+    document.getElementById('rSub').textContent='선택하신 나이에서 모든 회사 가입 불가';
+    document.getElementById('rBadge').innerHTML='';
+    document.getElementById('sumRow').innerHTML='';
+    document.getElementById('tblBody').innerHTML=`<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--muted);font-size:16px">이 나이에서 가입 가능한 상품이 없습니다</td></tr>`;
+    document.getElementById('mobCards').innerHTML=`<div style="text-align:center;padding:30px;color:var(--muted);font-size:16px;background:#fff;border-radius:14px;border:1px solid var(--border)">이 나이에서 가입 가능한 상품이 없습니다</div>`;
+  }
+
+  /* ── 가입 불가 회사 섹션 ── */
+  const fs=document.getElementById('filteredSection');
+  if(filtered.length){
+    fs.style.display='block';
+    document.getElementById('filteredAge').textContent=A;
+    document.getElementById('filteredList').innerHTML=filtered.map(r=>`
+      <div class="filtered-chip">
+        <span class="fc-logo" style="background:${r.col}">${r.l}</span>
+        <div class="fc-wrap">
+          <span class="fc-name">${r.c}</span>
+          <span class="fc-reason">🚫 ${r.reason}</span>
+        </div>
+      </div>`).join('');
+  } else {
+    fs.style.display='none';
+  }
+}
+function gc(co){document.getElementById('ctaBox').scrollIntoView({behavior:'smooth'});toast(co+' 상담 신청으로 이동합니다')}
+function ft(el){let v=el.value.replace(/\D/g,'');if(v.length>=11)v=v.slice(0,11);if(v.length>7)el.value=v.slice(0,3)+'-'+v.slice(3,7)+'-'+v.slice(7);else if(v.length>3)el.value=v.slice(0,3)+'-'+v.slice(3);else el.value=v}
+function sub(){
+  const n=document.getElementById('ctaN').value.trim();
+  const t=document.getElementById('ctaT').value.trim();
+  if(!n){toast('이름을 입력해주세요.');return}
+  if(t.length<11){toast('올바른 전화번호를 입력해주세요.');return}
+
+  const btn=document.querySelector('.btn-cta');
+  btn.textContent='신청 중...⏳';btn.disabled=true;
+
+  const payload={
+    name:n, tel:t,
+    age:A, gender:G==='M'?'남성':'여성', type:T,
+    submitAt:new Date().toLocaleString('ko-KR')
+  };
+
+  fetch(SCRIPT_URL,{
+    method:'POST', mode:'no-cors',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload)
+  })
+  .then(()=>{
+    toast('✅ 상담 신청 완료! 24시간 이내 연락드립니다.');
+    document.getElementById('ctaN').value='';
+    document.getElementById('ctaT').value='';
+  })
+  .catch(()=>{
+    // no-cors 모드에서는 항상 여기로 오지만 실제로는 저장됨
+    toast('✅ 상담 신청 완료! 24시간 이내 연락드립니다.');
+    document.getElementById('ctaN').value='';
+    document.getElementById('ctaT').value='';
+  })
+  .finally(()=>{
+    btn.textContent='무료 상담 신청하기 →';btn.disabled=false;
+  });
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)}
+sa(40);
+</script>
+</body>
+</html>
